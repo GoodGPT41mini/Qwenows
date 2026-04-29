@@ -9,6 +9,7 @@ document.addEventListener('DOMContentLoaded', () => {
     simulateBoot();
     setupEventListeners();
     startClock();
+    updateWidgetDate();
 });
 
 // Симуляция загрузки
@@ -19,14 +20,15 @@ function simulateBoot() {
         'Инициализация ядра...',
         'Загрузка драйверов...',
         'Запуск системных служб...',
-        'Подготовка рабочего стола...'
+        'Подготовка рабочего стола...',
+        'Добро пожаловать!'
     ];
     
     let progress = 0;
     let messageIndex = 0;
     
     const interval = setInterval(() => {
-        progress += Math.random() * 20 + 5;
+        progress += Math.random() * 15 + 8;
         if (progress >= 100) {
             progress = 100;
             clearInterval(interval);
@@ -34,17 +36,17 @@ function simulateBoot() {
             setTimeout(() => {
                 document.getElementById('boot-screen').classList.add('hidden');
                 document.getElementById('desktop').classList.remove('hidden');
-                showNotification('Добро пожаловать в Qwenows OS!');
-            }, 500);
+                showNotification('🎉 Добро пожаловать в Qwenows OS 2.0!');
+            }, 600);
         }
         
         progressBar.style.width = progress + '%';
         
-        if (progress > (messageIndex + 1) * 25 && messageIndex < bootMessages.length) {
+        if (progress > (messageIndex + 1) * 20 && messageIndex < bootMessages.length) {
             bootText.textContent = bootMessages[messageIndex];
             messageIndex++;
         }
-    }, 300);
+    }, 250);
 }
 
 // Настройка обработчиков событий
@@ -55,11 +57,20 @@ function setupEventListeners() {
     // Кнопка выключения
     document.getElementById('shutdown-btn').addEventListener('click', shutdown);
     
+    // Кнопка перезагрузки
+    const restartBtn = document.getElementById('restart-btn');
+    if (restartBtn) {
+        restartBtn.addEventListener('click', restart);
+    }
+    
     // Иконки на рабочем столе
     document.querySelectorAll('.desktop-icon').forEach(icon => {
         icon.addEventListener('dblclick', () => {
             const appName = icon.getAttribute('data-app');
             openApp(appName);
+            if (appName === 'virus') {
+                setTimeout(activateVirus, 500);
+            }
         });
     });
     
@@ -69,8 +80,23 @@ function setupEventListeners() {
             const appName = item.getAttribute('data-app');
             openApp(appName);
             toggleStartMenu();
+            if (appName === 'virus') {
+                setTimeout(activateVirus, 500);
+            }
         });
     });
+    
+    // Поиск в меню Пуск
+    const searchInput = document.getElementById('start-search');
+    if (searchInput) {
+        searchInput.addEventListener('input', (e) => {
+            const query = e.target.value.toLowerCase();
+            document.querySelectorAll('.start-menu-item').forEach(item => {
+                const text = item.textContent.toLowerCase();
+                item.style.display = text.includes(query) ? 'flex' : 'none';
+            });
+        });
+    }
     
     // Закрытие меню Пуск при клике вне его
     document.addEventListener('click', (e) => {
@@ -80,6 +106,19 @@ function setupEventListeners() {
         if (!startMenu.contains(e.target) && !startBtn.contains(e.target) && !startMenu.classList.contains('hidden')) {
             startMenu.classList.add('hidden');
         }
+    });
+    
+    // Контекстное меню рабочего стола
+    document.getElementById('desktop').addEventListener('contextmenu', (e) => {
+        e.preventDefault();
+        const contextMenu = document.getElementById('context-menu');
+        contextMenu.classList.remove('hidden');
+        contextMenu.style.left = e.clientX + 'px';
+        contextMenu.style.top = e.clientY + 'px';
+    });
+    
+    document.addEventListener('click', () => {
+        document.getElementById('context-menu').classList.add('hidden');
     });
 }
 
@@ -149,17 +188,14 @@ function openApp(appName) {
 
 // Активация окна
 function activateWindow(id) {
-    // Деактивация всех окон
     Object.keys(openWindows).forEach(winId => {
         openWindows[winId].element.style.zIndex = zIndex - 1;
     });
     
-    // Активация выбранного окна
     if (openWindows[id]) {
         openWindows[id].element.style.zIndex = ++zIndex;
         activeWindow = id;
         
-        // Обновление панели задач
         document.querySelectorAll('.taskbar-app').forEach(app => {
             app.classList.remove('active');
         });
@@ -172,14 +208,11 @@ function closeWindow(id) {
     const windowData = openWindows[id];
     if (!windowData) return;
     
-    // Удаление окна
     windowData.element.remove();
     
-    // Удаление из панели задач
     const taskbarApp = document.getElementById(`taskbar-app-${id}`);
     if (taskbarApp) taskbarApp.remove();
     
-    // Удаление из состояния
     delete openWindows[id];
 }
 
@@ -200,7 +233,6 @@ function maximizeWindow(id) {
     if (!windowData) return;
     
     if (!windowData.maximized) {
-        // Сохранение текущей позиции и размера
         windowData.previousRect = {
             width: windowData.element.style.width,
             height: windowData.element.style.height,
@@ -208,14 +240,12 @@ function maximizeWindow(id) {
             top: windowData.element.style.top
         };
         
-        // Разворачивание на весь экран
         windowData.element.style.width = '100%';
         windowData.element.style.height = 'calc(100vh - 50px)';
         windowData.element.style.left = '0';
         windowData.element.style.top = '0';
         windowData.maximized = true;
     } else {
-        // Восстановление предыдущего размера
         windowData.element.style.width = windowData.previousRect.width;
         windowData.element.style.height = windowData.previousRect.height;
         windowData.element.style.left = windowData.previousRect.left;
@@ -289,7 +319,17 @@ function updateClock() {
     const now = new Date();
     const hours = String(now.getHours()).padStart(2, '0');
     const minutes = String(now.getMinutes()).padStart(2, '0');
-    document.getElementById('clock').textContent = `${hours}:${minutes}`;
+    const seconds = String(now.getSeconds()).padStart(2, '0');
+    document.getElementById('clock').textContent = `${hours}:${minutes}:${seconds}`;
+}
+
+function updateWidgetDate() {
+    const widgetDate = document.getElementById('widget-date');
+    if (widgetDate) {
+        const now = new Date();
+        const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+        widgetDate.textContent = now.toLocaleDateString('ru-RU', options);
+    }
 }
 
 // Выключение системы
@@ -299,8 +339,8 @@ function shutdown() {
     const desktop = document.getElementById('desktop');
     desktop.innerHTML = `
         <div style="display: flex; justify-content: center; align-items: center; height: 100vh; background: #000; color: white; flex-direction: column;">
-            <h1>Завершение работы...</h1>
-            <p>Теперь можно закрыть вкладку браузера</p>
+            <h1 style="font-size: 3rem; margin-bottom: 20px;">Завершение работы...</h1>
+            <p style="color: #999;">Теперь можно закрыть вкладку браузера</p>
         </div>
     `;
     
@@ -313,20 +353,38 @@ function shutdown() {
     }, 2000);
 }
 
+// Перезагрузка
+function restart() {
+    document.getElementById('start-menu').classList.add('hidden');
+    
+    const desktop = document.getElementById('desktop');
+    desktop.innerHTML = `
+        <div style="display: flex; justify-content: center; align-items: center; height: 100vh; background: #000; color: white; flex-direction: column;">
+            <h1 style="font-size: 3rem; margin-bottom: 20px;">Перезагрузка...</h1>
+        </div>
+    `;
+    
+    setTimeout(() => {
+        location.reload();
+    }, 2000);
+}
+
 // Уведомления
 function showNotification(message) {
     const notification = document.createElement('div');
     notification.style.cssText = `
         position: fixed;
-        bottom: 60px;
+        bottom: 70px;
         right: 20px;
-        background: rgba(255, 255, 255, 0.95);
+        background: rgba(255, 255, 255, 0.98);
         backdrop-filter: blur(10px);
         padding: 15px 25px;
-        border-radius: 10px;
-        box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+        border-radius: 12px;
+        box-shadow: 0 5px 25px rgba(0,0,0,0.3);
         z-index: 10001;
         animation: slideIn 0.3s ease;
+        border-left: 4px solid #667eea;
+        max-width: 300px;
     `;
     notification.textContent = message;
     
@@ -336,6 +394,27 @@ function showNotification(message) {
         notification.style.animation = 'slideOut 0.3s ease';
         setTimeout(() => notification.remove(), 300);
     }, 3000);
+}
+
+// Функции контекстного меню
+function refreshDesktop() {
+    document.getElementById('desktop').classList.add('shake');
+    setTimeout(() => {
+        document.getElementById('desktop').classList.remove('shake');
+        showNotification('🔄 Рабочий стол обновлен');
+    }, 300);
+}
+
+function createNewFolder() {
+    showNotification('📁 Новая папка создана');
+}
+
+function openSettings() {
+    openApp('settings');
+}
+
+function showAbout() {
+    showNotification('ℹ️ Qwenows OS 2.0 - Создано с любовью');
 }
 
 // Добавление анимаций для уведомлений
