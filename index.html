@@ -1,1 +1,86 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Qwenows OS</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Экран загрузки -->
+    <div id="boot-screen">
+        <div class="boot-logo">
+            <h1>Qwenows</h1>
+            <p>Операционная Система</p>
+            <div class="loading-bar">
+                <div class="loading-progress" id="loading-progress"></div>
+            </div>
+            <p id="boot-text">Загрузка...</p>
+        </div>
+    </div>
 
+    <!-- Рабочий стол -->
+    <div id="desktop" class="hidden">
+        <!-- Иконки на рабочем столе -->
+        <div class="desktop-icons">
+            <div class="desktop-icon" data-app="explorer">
+                <div class="icon">📁</div>
+                <span>Проводник</span>
+            </div>
+            <div class="desktop-icon" data-app="browser">
+                <div class="icon">🌐</div>
+                <span>Браузер</span>
+            </div>
+            <div class="desktop-icon" data-app="terminal">
+                <div class="icon">💻</div>
+                <span>Терминал</span>
+            </div>
+            <div class="desktop-icon" data-app="notepad">
+                <div class="icon">📝</div>
+                <span>Блокнот</span>
+            </div>
+            <div class="desktop-icon" data-app="calculator">
+                <div class="icon">🔢</div>
+                <span>Калькулятор</span>
+            </div>
+            <div class="desktop-icon" data-app="settings">
+                <div class="icon">⚙️</div>
+                <span>Настройки</span>
+            </div>
+        </div>
+
+        <!-- Окна приложений -->
+        <div id="window-area"></div>
+
+        <!-- Панель задач -->
+        <div class="taskbar">
+            <button class="start-button" id="start-btn">🪟 Пуск</button>
+            <div class="taskbar-apps" id="taskbar-apps"></div>
+            <div class="system-tray">
+                <span id="clock">00:00</span>
+            </div>
+        </div>
+
+        <!-- Меню Пуск -->
+        <div class="start-menu hidden" id="start-menu">
+            <div class="start-menu-header">
+                <h2>Qwenows OS</h2>
+            </div>
+            <div class="start-menu-apps">
+                <div class="start-menu-item" data-app="explorer">📁 Проводник</div>
+                <div class="start-menu-item" data-app="browser">🌐 Браузер</div>
+                <div class="start-menu-item" data-app="terminal">💻 Терминал</div>
+                <div class="start-menu-item" data-app="notepad">📝 Блокнот</div>
+                <div class="start-menu-item" data-app="calculator">🔢 Калькулятор</div>
+                <div class="start-menu-item" data-app="settings">⚙️ Настройки</div>
+            </div>
+            <div class="start-menu-footer">
+                <button id="shutdown-btn">🔴 Выключение</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="apps.js"></script>
+    <script src="system.js"></script>
+</body>
+</html>
